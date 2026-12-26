@@ -1,6 +1,5 @@
 <script lang="ts">
 	export let data: any;
-	console.info(data);
 </script>
 
 <ul class="recipes">

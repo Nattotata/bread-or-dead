@@ -4,6 +4,9 @@ import { inject } from '@vercel/analytics';
 
 inject({ mode: dev ? 'development' : 'production' });
 
+// Everything is static content; only the tabatron page opts out (see tabatron/+page.ts).
+export const prerender = true;
+
 interface UrlProps {
 	pathname: string;
 }

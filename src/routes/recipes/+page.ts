@@ -1,6 +1,12 @@
-export const load = async ({ fetch }: { fetch: any }) => {
-	console.info('calling api');
-	const response = await fetch('../api/recipes');
-	const recipes: any = await response.json();
+import type { PageLoad } from './$types';
+
+type Recipe = {
+	title: string;
+	slug: string;
+};
+
+export const load: PageLoad = async ({ fetch }) => {
+	const response = await fetch('/api/recipes');
+	const recipes: Recipe[] = await response.json();
 	return { recipes };
 };

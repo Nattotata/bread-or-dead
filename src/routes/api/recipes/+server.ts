@@ -5,33 +5,30 @@ type Recipe = {
 	slug: string;
 };
 
+export const prerender = true;
+
 const slugify = (path: string) => path.split('/').at(-1)?.replace('.md', '');
 
-const getRecipes = async () => {
-	console.info('getting recipes');
+const getRecipes = () => {
 	const paths = import.meta.glob('/src/markdown/recipes/*.md', { eager: true });
-	console.info('paths', paths);
-	let recipes = new Set<Recipe>();
+	const recipes = new Set<Recipe>();
+
 	for (const path in paths) {
-		const file: any = paths[path];
+		const file = paths[path] as { metadata?: { title?: string } };
 		const slug = slugify(path);
-		console.info('slug', slug);
 
-		if (!file || typeof file !== 'object' || !slug) {
-			return;
-		}
+		if (!file || typeof file !== 'object' || !slug) continue;
 
-		const metadata = file.metadata as Omit<Recipe, 'slug'>;
-		console.info('metadata', metadata);
-		const recipe = { ...metadata, slug } satisfies Recipe;
-		console.info('recipe', recipe);
-		recipes.add(recipe);
+		const title = file.metadata?.title;
+		if (!title) continue;
+
+		recipes.add({ title, slug });
 	}
+
 	return recipes;
 };
 
 export async function GET() {
-	const recipes = (await getRecipes()) || new Set();
-	console.info('recipes', recipes);
+	const recipes = getRecipes();
 	return json([...recipes]);
 }
